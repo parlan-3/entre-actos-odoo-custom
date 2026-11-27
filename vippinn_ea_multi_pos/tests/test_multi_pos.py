@@ -1,5 +1,5 @@
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import Form, tagged
+from odoo.tests import tagged
 
 from odoo.addons.l10n_ar.tests.common import TestArCommon
 
@@ -74,18 +74,21 @@ class TestMultiPos(TestArCommon):
         self.assertEqual((inv_a | inv_b).mapped("state"), ["posted", "posted"])
 
     def test_cv_19_5_credit_note_button_manual_number(self):
-        """CV-19.5: la NC creada desde la factura pide el número a mano."""
+        """CV-19.5: la NC creada desde la factura lleva el número externo que se carga en el asistente."""
         invoice = self._create_doc(self.journal_multi, "00012-00000010")
         wizard = self.env["account.move.reversal"].with_context(
             active_model="account.move", active_ids=invoice.ids
-        ).create({"journal_id": self.journal_multi.id, "reason": "CV-19.5"})
+        ).create({
+            "journal_id": self.journal_multi.id,
+            "reason": "CV-19.5",
+            "l10n_latam_document_number": "00090-00000003",
+        })
+        self.assertTrue(wizard.l10n_latam_manual_document_number)
         credit_note = self.env["account.move"].browse(wizard.refund_moves()["res_id"])
         self.assertTrue(credit_note.l10n_latam_manual_document_number)
-        self.assertFalse(credit_note.l10n_latam_document_number)
-        with Form(credit_note) as form:
-            form.l10n_latam_document_number = "00012-00000003"
         credit_note.action_post()
-        self.assertEqual(credit_note.name, "NC-A 00012-00000003")
+        self.assertEqual(credit_note.name, "NC-A 00090-00000003")
+        self.assertEqual(self.journal_multi.l10n_ar_afip_pos_number, 1)
 
     def test_cv_19_7_standard_journal_unchanged(self):
         """CV-19.7: en un diario sin la marca sigue el control estándar de l10n_ar."""
