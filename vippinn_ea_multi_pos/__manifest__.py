@@ -1,10 +1,10 @@
 {
-    "name": "Entre Actos - Diario de ventas con varios puntos de venta",
-    "summary": "DEV-19: diarios de venta no electrónicos que aceptan comprobantes "
-    "de varios puntos de venta externos con numeración manual",
-    "version": "19.0.1.0.0",
+    "name": "Entre Actos - Sale Journal with Several Points of Sale",
+    "summary": "Non-electronic sale journals that register documents of several external points of sale "
+    "with manual numbering (DEV-19)",
+    "version": "19.0.1.1.0",
     "category": "Accounting/Localizations",
-    "author": "VIPPINN",
+    "author": "Vippinn",
     "website": "https://www.vippinn.com",
     "license": "LGPL-3",
     "depends": ["l10n_ar"],

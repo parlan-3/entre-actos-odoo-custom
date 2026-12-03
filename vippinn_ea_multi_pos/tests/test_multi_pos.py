@@ -1,7 +1,6 @@
+from odoo.addons.l10n_ar.tests.common import TestArCommon
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
-
-from odoo.addons.l10n_ar.tests.common import TestArCommon
 
 
 @tagged("post_install_l10n", "post_install", "-at_install")
@@ -15,9 +14,7 @@ class TestMultiPos(TestArCommon):
         cls.journal_multi = cls._create_journal(
             "preprinted", data={"l10n_ar_afip_pos_number": 1, "code": "VMP", "l10n_ar_multi_pos": True}
         )
-        cls.journal_std = cls._create_journal(
-            "preprinted", data={"l10n_ar_afip_pos_number": 2, "code": "VST"}
-        )
+        cls.journal_std = cls._create_journal("preprinted", data={"l10n_ar_afip_pos_number": 2, "code": "VST"})
 
     def _create_doc(self, journal, number, move_type="out_invoice", doc_type="invoice_a", post=True):
         move = self._create_invoice_ar(
@@ -53,9 +50,8 @@ class TestMultiPos(TestArCommon):
         """CV-19.3: el mismo tipo + PdV + número no se puede publicar dos veces."""
         self._create_doc(self.journal_multi, "00012-00000345")
         duplicate = self._create_doc(self.journal_multi, "00012-00000345", post=False)
-        with self.assertRaises((ValidationError, Exception)):
-            with self.cr.savepoint():
-                duplicate.action_post()
+        with self.assertRaises(ValidationError):
+            duplicate.action_post()
 
     def test_cv_19_3b_duplicate_rejected_other_journal(self):
         """CV-19.3: también se rechaza si el duplicado está en otro diario marcado de la empresa."""
@@ -64,8 +60,50 @@ class TestMultiPos(TestArCommon):
         )
         self._create_doc(self.journal_multi, "00012-00000345")
         duplicate = self._create_doc(other, "00012-00000345", post=False)
-        with self.assertRaises(ValidationError):
+        with self.assertRaisesRegex(ValidationError, "already registered"):
             duplicate.action_post()
+
+    def test_cv_19_3c_duplicate_hidden_by_record_rules(self):
+        """CV-19.3: el duplicado se detecta aunque el usuario no pueda ver el comprobante existente."""
+        self._create_doc(self.journal_multi, "00012-00000777")
+        other = self._create_journal(
+            "preprinted", data={"l10n_ar_afip_pos_number": 5, "code": "VMP5", "l10n_ar_multi_pos": True}
+        )
+        rule = self.env["ir.rule"].create(
+            {
+                "name": "DEV-19 test: hide journal VMP",
+                "model_id": self.env.ref("account.model_account_move").id,
+                "domain_force": f"[('journal_id', '!=', {self.journal_multi.id})]",
+            }
+        )
+        user = self.env["res.users"].create(
+            {
+                "name": "DEV-19 billing",
+                "login": "ea_dev19_billing",
+                "group_ids": [
+                    (6, 0, [self.env.ref("account.group_account_invoice").id, self.env.ref("base.group_user").id])
+                ],
+                "company_id": self.company_ri.id,
+                "company_ids": [(6, 0, self.company_ri.ids)],
+            }
+        )
+        duplicate = self._create_doc(other, "00012-00000777", post=False)
+        self.assertTrue(rule)
+        self.assertFalse(
+            self.env["account.move"].with_user(user).search([("journal_id", "=", self.journal_multi.id)]),
+            "the rule hides the existing document",
+        )
+        # The search itself must not depend on the user's record rules.
+        self.assertTrue(duplicate.with_user(user)._l10n_ar_multi_pos_duplicates())
+        with self.assertRaisesRegex(ValidationError, "already registered"):
+            duplicate.with_user(user).action_post()
+
+    def test_batch_post_duplicates(self):
+        """Dos comprobantes iguales en el mismo lote (importación masiva): se rechaza."""
+        first = self._create_doc(self.journal_multi, "00012-00000888", post=False)
+        second = self._create_doc(self.journal_multi, "00012-00000888", post=False)
+        with self.assertRaisesRegex(ValidationError, "already registered"):
+            (first + second).action_post()
 
     def test_cv_19_4_same_number_two_pos(self):
         """CV-19.4: el mismo número en dos PdV distintos se acepta."""
@@ -76,13 +114,17 @@ class TestMultiPos(TestArCommon):
     def test_cv_19_5_credit_note_button_manual_number(self):
         """CV-19.5: la NC creada desde la factura lleva el número externo que se carga en el asistente."""
         invoice = self._create_doc(self.journal_multi, "00012-00000010")
-        wizard = self.env["account.move.reversal"].with_context(
-            active_model="account.move", active_ids=invoice.ids
-        ).create({
-            "journal_id": self.journal_multi.id,
-            "reason": "CV-19.5",
-            "l10n_latam_document_number": "00090-00000003",
-        })
+        wizard = (
+            self.env["account.move.reversal"]
+            .with_context(active_model="account.move", active_ids=invoice.ids)
+            .create(
+                {
+                    "journal_id": self.journal_multi.id,
+                    "reason": "CV-19.5",
+                    "l10n_latam_document_number": "00090-00000003",
+                }
+            )
+        )
         self.assertTrue(wizard.l10n_latam_manual_document_number)
         credit_note = self.env["account.move"].browse(wizard.refund_moves()["res_id"])
         self.assertTrue(credit_note.l10n_latam_manual_document_number)

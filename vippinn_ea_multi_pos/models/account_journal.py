@@ -1,8 +1,8 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
-# Sistemas de punto de venta ARCA que no emiten por web service: el número lo
-# trae el comprobante externo (talonario preimpreso o factura en línea de ARCA).
+# ARCA point of sale systems that do not issue through the web service: the number comes with the
+# external document (pre-printed book or ARCA online invoice).
 MULTI_POS_SYSTEMS = ("II_IM", "RLI_RLM")
 
 
@@ -10,11 +10,11 @@ class AccountJournal(models.Model):
     _inherit = "account.journal"
 
     l10n_ar_multi_pos = fields.Boolean(
-        string="Varios puntos de venta (externo)",
-        help="Argentina (DEV-19): el diario registra comprobantes emitidos fuera de Odoo "
-        "con distintos puntos de venta. El número del comprobante se carga siempre a mano "
-        "con su punto de venta (por ejemplo 00012-00000345), no se valida contra el punto "
-        "de venta del diario y el punto de venta del diario no se modifica.",
+        string="Several Points of Sale (external)",
+        help="Argentina (DEV-19): the journal registers documents issued outside Odoo with different "
+        "points of sale. The document number is always typed with its point of sale (for example "
+        "00012-00000345), it is not checked against the point of sale of the journal and the journal's "
+        "point of sale does not change.",
     )
 
     @api.constrains("l10n_ar_multi_pos", "type", "l10n_ar_is_pos", "l10n_ar_afip_pos_system")
@@ -25,10 +25,11 @@ class AccountJournal(models.Model):
                 or not journal.l10n_ar_is_pos
                 or journal.l10n_ar_afip_pos_system not in MULTI_POS_SYSTEMS
             ):
-                raise ValidationError(_(
-                    "El diario %(journal)s no puede usar \"Varios puntos de venta (externo)\": "
-                    "solo se permite en diarios de venta de Argentina que usan documentos y "
-                    "cuyo sistema de punto de venta no es electrónico (factura preimpresa o "
-                    "factura en línea).",
-                    journal=journal.display_name,
-                ))
+                raise ValidationError(
+                    self.env._(
+                        'The journal %(journal)s cannot use "Several Points of Sale (external)": only sale '
+                        "journals of Argentina that use documents and whose point of sale system is not "
+                        "electronic (pre-printed invoice or online invoice).",
+                        journal=journal.display_name,
+                    )
+                )

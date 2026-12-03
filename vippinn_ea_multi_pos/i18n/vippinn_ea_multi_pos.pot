@@ -1,0 +1,70 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* vippinn_ea_multi_pos
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 13:18+0000\n"
+"PO-Revision-Date: 2026-12-03 13:18+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: vippinn_ea_multi_pos
+#: model:ir.model.fields,help:vippinn_ea_multi_pos.field_account_journal__l10n_ar_multi_pos
+msgid ""
+"Argentina (DEV-19): the journal registers documents issued outside Odoo with"
+" different points of sale. The document number is always typed with its "
+"point of sale (for example 00012-00000345), it is not checked against the "
+"point of sale of the journal and the journal's point of sale does not "
+"change."
+msgstr ""
+
+#. module: vippinn_ea_multi_pos
+#: model:ir.model.fields,field_description:vippinn_ea_multi_pos.field_account_journal__display_name
+#: model:ir.model.fields,field_description:vippinn_ea_multi_pos.field_account_move__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: vippinn_ea_multi_pos
+#: model:ir.model.fields,field_description:vippinn_ea_multi_pos.field_account_journal__id
+#: model:ir.model.fields,field_description:vippinn_ea_multi_pos.field_account_move__id
+msgid "ID"
+msgstr ""
+
+#. module: vippinn_ea_multi_pos
+#: model:ir.model,name:vippinn_ea_multi_pos.model_account_journal
+msgid "Journal"
+msgstr ""
+
+#. module: vippinn_ea_multi_pos
+#: model:ir.model,name:vippinn_ea_multi_pos.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: vippinn_ea_multi_pos
+#: model:ir.model.fields,field_description:vippinn_ea_multi_pos.field_account_journal__l10n_ar_multi_pos
+msgid "Several Points of Sale (external)"
+msgstr ""
+
+#. module: vippinn_ea_multi_pos
+#. odoo-python
+#: code:addons/vippinn_ea_multi_pos/models/account_move.py:0
+msgid ""
+"The document %(name)s is already registered in the company %(company)s "
+"(journal %(journal)s)."
+msgstr ""
+
+#. module: vippinn_ea_multi_pos
+#. odoo-python
+#: code:addons/vippinn_ea_multi_pos/models/account_journal.py:0
+msgid ""
+"The journal %(journal)s cannot use \"Several Points of Sale (external)\": "
+"only sale journals of Argentina that use documents and whose point of sale "
+"system is not electronic (pre-printed invoice or online invoice)."
+msgstr ""
