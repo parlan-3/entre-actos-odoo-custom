@@ -17,7 +17,7 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: vippinn_ea_multi_pos
-#: model:ir.model.fields,help:vippinn_ea_multi_pos.field_account_journal__l10n_ar_multi_pos
+#: model:ir.model.fields,help:vippinn_ea_multi_pos.field_account_journal__l10n_ar_vippinn_multi_pos
 msgid ""
 "Argentina (DEV-19): the journal registers documents issued outside Odoo with"
 " different points of sale. The document number is always typed with its "
@@ -54,7 +54,7 @@ msgid "Journal Entry"
 msgstr ""
 
 #. module: vippinn_ea_multi_pos
-#: model:ir.model.fields,field_description:vippinn_ea_multi_pos.field_account_journal__l10n_ar_multi_pos
+#: model:ir.model.fields,field_description:vippinn_ea_multi_pos.field_account_journal__l10n_ar_vippinn_multi_pos
 msgid "Several Points of Sale (external)"
 
 msgstr "Varios puntos de venta (externo)"

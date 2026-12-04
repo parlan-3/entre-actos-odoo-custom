@@ -12,9 +12,11 @@ class AccountMove(models.Model):
 
     def _l10n_ar_is_multi_pos(self):
         self.ensure_one()
-        return bool(self.journal_id.l10n_ar_multi_pos and self.l10n_latam_use_documents and self.country_code == "AR")
+        return bool(
+            self.journal_id.l10n_ar_vippinn_multi_pos and self.l10n_latam_use_documents and self.country_code == "AR"
+        )
 
-    @api.depends("journal_id.l10n_ar_multi_pos")
+    @api.depends("journal_id.l10n_ar_vippinn_multi_pos")
     def _compute_l10n_latam_manual_document_number(self):
         return super()._compute_l10n_latam_manual_document_number()
 
@@ -42,7 +44,7 @@ class AccountMove(models.Model):
     # ------------------------------------------------------------------
     # RF-2: duplicates (document type + point of sale + number) per company
     # ------------------------------------------------------------------
-    def _l10n_ar_multi_pos_duplicates(self):
+    def _l10n_ar_vippinn_multi_pos_duplicates(self):
         """{move: duplicate} among the posted sale documents of the company, in one query.
 
         Runs as superuser: the record rules of other modules (for instance the restricted
@@ -82,7 +84,7 @@ class AccountMove(models.Model):
                     result.setdefault(move, moves[0])
         return result
 
-    def _raise_l10n_ar_multi_pos_duplicates(self, duplicates):
+    def _raise_l10n_ar_vippinn_multi_pos_duplicates(self, duplicates):
         move, duplicate = next(iter(duplicates.items()))
         raise ValidationError(
             self.env._(
@@ -96,13 +98,13 @@ class AccountMove(models.Model):
     def _post(self, soft=True):
         # Checked before posting so that a duplicate in the same journal gets this message
         # instead of the database error of the unique index (account_move_unique_name).
-        duplicates = self._l10n_ar_multi_pos_duplicates()
+        duplicates = self._l10n_ar_vippinn_multi_pos_duplicates()
         if duplicates:
-            self._raise_l10n_ar_multi_pos_duplicates(duplicates)
+            self._raise_l10n_ar_vippinn_multi_pos_duplicates(duplicates)
         return super()._post(soft)
 
     @api.constrains("name", "state", "journal_id")
-    def _check_l10n_ar_multi_pos_unique(self):
-        duplicates = self.filtered(lambda m: m.state == "posted")._l10n_ar_multi_pos_duplicates()
+    def _check_l10n_ar_vippinn_multi_pos_unique(self):
+        duplicates = self.filtered(lambda m: m.state == "posted")._l10n_ar_vippinn_multi_pos_duplicates()
         if duplicates:
-            self._raise_l10n_ar_multi_pos_duplicates(duplicates)
+            self._raise_l10n_ar_vippinn_multi_pos_duplicates(duplicates)

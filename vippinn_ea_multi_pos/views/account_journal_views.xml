@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_account_journal_form_multi_pos" model="ir.ui.view">
-        <field name="name">account.journal.form.l10n_ar_multi_pos</field>
+        <field name="name">account.journal.form.l10n_ar_vippinn_multi_pos</field>
         <field name="model">account.journal</field>
         <field name="inherit_id" ref="l10n_ar.view_account_journal_form"/>
         <field name="arch" type="xml">
             <field name="l10n_ar_afip_pos_partner_id" position="after">
-                <field name="l10n_ar_multi_pos"
+                <field name="l10n_ar_vippinn_multi_pos"
                        invisible="not l10n_ar_is_pos or type != 'sale' or l10n_ar_afip_pos_system not in ('II_IM', 'RLI_RLM')"/>
             </field>
         </field>

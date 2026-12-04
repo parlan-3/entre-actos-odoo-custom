@@ -12,7 +12,7 @@ class TestMultiPos(TestArCommon):
         super().setUpClass()
         cls.partner = cls.res_partner_adhoc
         cls.journal_multi = cls._create_journal(
-            "preprinted", data={"l10n_ar_afip_pos_number": 1, "code": "VMP", "l10n_ar_multi_pos": True}
+            "preprinted", data={"l10n_ar_afip_pos_number": 1, "code": "VMP", "l10n_ar_vippinn_multi_pos": True}
         )
         cls.journal_std = cls._create_journal("preprinted", data={"l10n_ar_afip_pos_number": 2, "code": "VST"})
 
@@ -56,7 +56,7 @@ class TestMultiPos(TestArCommon):
     def test_cv_19_3b_duplicate_rejected_other_journal(self):
         """CV-19.3: también se rechaza si el duplicado está en otro diario marcado de la empresa."""
         other = self._create_journal(
-            "preprinted", data={"l10n_ar_afip_pos_number": 3, "code": "VMP2", "l10n_ar_multi_pos": True}
+            "preprinted", data={"l10n_ar_afip_pos_number": 3, "code": "VMP2", "l10n_ar_vippinn_multi_pos": True}
         )
         self._create_doc(self.journal_multi, "00012-00000345")
         duplicate = self._create_doc(other, "00012-00000345", post=False)
@@ -67,7 +67,7 @@ class TestMultiPos(TestArCommon):
         """CV-19.3: el duplicado se detecta aunque el usuario no pueda ver el comprobante existente."""
         self._create_doc(self.journal_multi, "00012-00000777")
         other = self._create_journal(
-            "preprinted", data={"l10n_ar_afip_pos_number": 5, "code": "VMP5", "l10n_ar_multi_pos": True}
+            "preprinted", data={"l10n_ar_afip_pos_number": 5, "code": "VMP5", "l10n_ar_vippinn_multi_pos": True}
         )
         rule = self.env["ir.rule"].create(
             {
@@ -94,7 +94,7 @@ class TestMultiPos(TestArCommon):
             "the rule hides the existing document",
         )
         # The search itself must not depend on the user's record rules.
-        self.assertTrue(duplicate.with_user(user)._l10n_ar_multi_pos_duplicates())
+        self.assertTrue(duplicate.with_user(user)._l10n_ar_vippinn_multi_pos_duplicates())
         with self.assertRaisesRegex(ValidationError, "already registered"):
             duplicate.with_user(user).action_post()
 
@@ -134,7 +134,7 @@ class TestMultiPos(TestArCommon):
 
     def test_cv_19_7_standard_journal_unchanged(self):
         """CV-19.7: en un diario sin la marca sigue el control estándar de l10n_ar."""
-        self.assertFalse(self.journal_std.l10n_ar_multi_pos)
+        self.assertFalse(self.journal_std.l10n_ar_vippinn_multi_pos)
         first = self._create_invoice_ar(partner_id=self.partner, journal_id=self.journal_std)
         first.action_post()
         self.assertEqual(first.name, "FA-A 00002-00000001")
@@ -152,6 +152,6 @@ class TestMultiPos(TestArCommon):
                     "l10n_ar_afip_pos_number": 4,
                     "code": "VEL",
                     "l10n_ar_afip_pos_system": "RAW_MAW",
-                    "l10n_ar_multi_pos": True,
+                    "l10n_ar_vippinn_multi_pos": True,
                 },
             )

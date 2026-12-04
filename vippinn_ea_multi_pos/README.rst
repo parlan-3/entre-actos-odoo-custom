@@ -3,7 +3,7 @@ Entre Actos - Diario de ventas con varios puntos de venta
 =========================================================
 
 DEV-19. Agrega al diario de ventas la marca **Varios puntos de venta (externo)**
-(``l10n_ar_multi_pos``), disponible solo en diarios de venta de Argentina con
+(``l10n_ar_vippinn_multi_pos``), disponible solo en diarios de venta de Argentina con
 sistema de punto de venta no electrónico (factura preimpresa o factura en línea).
 
 En los diarios marcados:
